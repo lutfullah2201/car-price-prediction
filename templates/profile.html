@@ -1,0 +1,31 @@
+{% extends 'layouts/base.html' %}
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="glass-card p-5 mx-auto" style="max-width: 640px;">
+            <h2>Profile</h2>
+            <p class="text-muted">Manage your account and review your saved predictions.</p>
+            <div class="row mt-4">
+                <div class="col-md-6 mb-3">
+                    <div class="info-card p-3">
+                        <strong>Username</strong>
+                        <p>{{ user[0] }}</p>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="info-card p-3">
+                        <strong>Email</strong>
+                        <p>{{ user[1] }}</p>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="info-card p-3">
+                        <strong>Member since</strong>
+                        <p>{{ user[2] }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'layouts/base.html' %}
+{% block content %}
+<section class="py-5 mt-5">
+    <div class="container">
+        <div class="section-header text-center mb-5" data-aos="fade-up">
+            <span class="section-subtitle">Prediction summary</span>
+            <h2>Premium valuation dashboard</h2>
+            <p class="text-muted">Your vehicle has been assessed with market-aware pricing intelligence and AI generated reasoning.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-xl-8" data-aos="fade-up">
+                <div class="glass-panel p-4 p-lg-5">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                        <div>
+                            <p class="text-muted mb-2">Estimated Price</p>
+                            <h1 class="display-4 fw-bold">₹ {{ prediction.predicted_price }}</h1>
+                            <p class="text-muted mb-0">Confidence score: {{ (prediction.confidence_score * 100) | round(1) }}%</p>
+                        </div>
+                        <div class="badge-soft fs-6">Health {{ prediction.health_score }}%</div>
+                    </div>
+                    <div class="row g-3 mt-4">
+                        <div class="col-md-4"><div class="metric-card p-3"><p class="text-muted mb-1">Min Price</p><h5>₹ {{ min_price }}</h5></div></div>
+                        <div class="col-md-4"><div class="metric-card p-3"><p class="text-muted mb-1">Max Price</p><h5>₹ {{ max_price }}</h5></div></div>
+                        <div class="col-md-4"><div class="metric-card p-3"><p class="text-muted mb-1">Vehicle Rating</p><h5>{{ car_rating }}/5</h5></div></div>
+                    </div>
+                    <div class="mt-4">
+                        <h5>AI insights</h5>
+                        <div class="row g-3 mt-2">
+                            {% for factor in explain_factors %}
+                            <div class="col-md-6"><div class="insight-pill"><i class="fa-solid fa-circle-check me-2"></i>{{ factor }}</div></div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4" data-aos="fade-left">
+                <div class="glass-panel p-4 h-100">
+                    <h5>Market analysis</h5>
+                    <div class="market-grid mt-3">
+                        <div><span>Demand</span><strong>{{ market_analysis.demand }}</strong></div>
+                        <div><span>Trend</span><strong>{{ market_analysis.trend }}</strong></div>
+                        <div><span>Depreciation</span><strong>{{ market_analysis.depreciation }}</strong></div>
+                        <div><span>Sell in</span><strong>{{ market_analysis.best_time_to_sell }}</strong></div>
+                        <div><span>6M Outlook</span><strong>₹ {{ market_analysis.future_value }}</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-2">
+            <div class="col-lg-6" data-aos="fade-up">
+                <div class="glass-panel p-4 h-100">
+                    <h5>Price trend</h5>
+                    <canvas id="trendChart" height="220"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-up">
+                <div class="glass-panel p-4 h-100">
+                    <h5>Depreciation overview</h5>
+                    <canvas id="depreciationChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-2">
+            <div class="col-lg-4" data-aos="fade-up">
+                <div class="glass-panel p-4 h-100">
+                    <h5>Financial estimators</h5>
+                    <ul class="list-unstyled mt-3 mb-0">
+                        <li class="d-flex justify-content-between mb-2"><span>Monthly EMI</span><strong>₹ {{ emi.monthly_payment }}</strong></li>
+                        <li class="d-flex justify-content-between mb-2"><span>Total Interest</span><strong>₹ {{ emi.total_interest }}</strong></li>
+                        <li class="d-flex justify-content-between"><span>Total Payable</span><strong>₹ {{ emi.total_payable }}</strong></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-4" data-aos="fade-up">
+                <div class="glass-panel p-4 h-100">
+                    <h5>Maintenance estimate</h5>
+                    <ul class="list-unstyled mt-3 mb-0">
+                        <li class="d-flex justify-content-between mb-2"><span>Insurance</span><strong>₹ {{ maintenance.insurance }}</strong></li>
+                        <li class="d-flex justify-content-between mb-2"><span>Fuel</span><strong>₹ {{ fuel_expense.monthly_cost }}</strong></li>
+                        <li class="d-flex justify-content-between mb-2"><span>Tyres</span><strong>₹ {{ maintenance.tyres }}</strong></li>
+                        <li class="d-flex justify-content-between"><span>Service & Repairs</span><strong>₹ {{ maintenance.total }}</strong></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-4" data-aos="fade-up">
+                <div class="glass-panel p-4 h-100 text-center">
+                    <h5>Report delivery</h5>
+                    <p class="text-muted mt-3">Download a polished valuation report for dealerships, buyers, or sellers.</p>
+                    <a href="/download_report/{{ prediction_id }}" class="btn btn-primary mt-3"><i class="fa-solid fa-file-pdf me-2"></i>Download PDF</a>
+                    <a href="/" class="btn btn-outline-light mt-3 d-block">Make Another Prediction</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+const trendCtx = document.getElementById('trendChart');
+if (trendCtx) {
+    new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: ['2019', '2020', '2021', '2022', '2023', '2024'],
+            datasets: [{
+                label: 'Estimated Market Trend',
+                data: [{{ prediction.predicted_price * 0.84 }}, {{ prediction.predicted_price * 0.88 }}, {{ prediction.predicted_price * 0.92 }}, {{ prediction.predicted_price * 0.95 }}, {{ prediction.predicted_price * 0.97 }}, {{ prediction.predicted_price }}],
+                borderColor: '#7c5cff',
+                backgroundColor: 'rgba(124,92,255,0.16)',
+                tension: 0.35,
+                fill: true
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#96a2bf' } }, x: { ticks: { color: '#96a2bf' } } } }
+    });
+}
+
+const depreciationCtx = document.getElementById('depreciationChart');
+if (depreciationCtx) {
+    new Chart(depreciationCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Current Value', 'Depreciation'],
+            datasets: [{
+                data: [{{ prediction.predicted_price }}, {{ prediction.predicted_price * 0.06 }}],
+                backgroundColor: ['#7c5cff', '#22c55e'],
+                borderWidth: 0
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#96a2bf' } } } }
+    });
+}
+</script>
+{% endblock %}

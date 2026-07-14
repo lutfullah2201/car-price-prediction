@@ -1,0 +1,78 @@
+{% extends 'layouts/base.html' %}
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-subtitle">Admin Dashboard</span>
+            <h2>Platform Performance</h2>
+            <p class="text-muted">Monitor user activity, valuation volume, and brand analytics from a single dashboard.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="stats-card p-4">
+                    <h3>{{ total_users }}</h3>
+                    <p>Total Users</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stats-card p-4">
+                    <h3>{{ total_predictions }}</h3>
+                    <p>Total Predictions</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stats-card p-4">
+                    <h3>₹ {{ avg_price }}</h3>
+                    <p>Average Predicted Price</p>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4 mt-4">
+            <div class="col-lg-6">
+                <div class="glass-card p-4">
+                    <h5>Top Brands</h5>
+                    <ul class="list-group list-group-flush">
+                        {% for brand in popular_brands %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                {{ brand['brand'] }}
+                                <span class="badge bg-primary rounded-pill">{{ brand['popularity'] }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="glass-card p-4">
+                    <h5>Daily Predictions</h5>
+                    <canvas id="dailyChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+const dailyLabels = {{ daily_predictions | map(attribute='day') | list | tojson | safe }};
+const dailyCounts = {{ daily_predictions | map(attribute='count') | list | tojson | safe }};
+const ctx = document.getElementById('dailyChart');
+if (ctx) {
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dailyLabels,
+            datasets: [{
+                label: 'Predictions',
+                data: dailyCounts,
+                backgroundColor: 'rgba(127, 90, 240, 0.25)',
+                borderColor: '#7f5af0',
+                fill: true,
+                tension: 0.35
+            }]
+        },
+        options: {
+            scales: { x: { ticks: { color: '#fff' } }, y: { ticks: { color: '#fff' } } },
+            plugins: { legend: { labels: { color: '#fff' } } }
+        }
+    });
+}
+</script>
+{% endblock %}

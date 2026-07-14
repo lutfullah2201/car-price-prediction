@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.pkl
+*.joblib
+*.h5
+*.db
+*.sqlite3
+venv/
+.env
+uploads/
+*.log
+.DS_Store
