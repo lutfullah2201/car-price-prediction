@@ -37,6 +37,14 @@ of current-market accuracy.
 **How to run**
 1. Create a virtual environment: `python -m venv venv`
 2. Activate it and install requirements: `pip install -r requirements.txt`
-3. Run training (uses the included dataset and creates model.pkl): `python train_model.py`
-4. Start the app: `python app.py`
-5. Open http://127.0.0.1:5000 in your browser
+3. Generate a Flask session secret: `python -c "import secrets; print(secrets.token_urlsafe(64))"`
+4. Put the generated value in a local `.env` file as `SECRET_KEY=<generated-value>`. The `.env` file is ignored by Git.
+5. Run training (uses the included dataset and creates model.pkl): `python train_model.py`
+6. Start the app: `python app.py`
+7. Open http://127.0.0.1:5000 in your browser
+
+The app requires `SECRET_KEY` to be set in the environment or local `.env`;
+it will not start with a built-in fallback. For Render, add `SECRET_KEY` in
+the service's Environment settings (or import it from your local `.env`).
+Use build command `pip install -r requirements.txt && python train_model.py`
+and start command `gunicorn app:app`.

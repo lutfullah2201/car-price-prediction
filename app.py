@@ -1,4 +1,6 @@
 import os
+
+from dotenv import load_dotenv
 from flask import Flask
 from routes import main as main_module
 from routes.api import api_bp
@@ -6,8 +8,16 @@ from routes import auth as auth_module
 from routes.auth import auth_bp
 from routes.admin import admin_bp
 
+load_dotenv()
+
+secret_key = os.environ.get('SECRET_KEY', '').strip()
+if not secret_key:
+    raise RuntimeError(
+        'SECRET_KEY must be set in the environment or local .env file.'
+    )
+
 app = Flask(__name__)
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'replace-with-secure-key')
+app.config['SECRET_KEY'] = secret_key
 app.config['UPLOAD_FOLDER'] = os.path.join(os.path.dirname(__file__), 'uploads')
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
