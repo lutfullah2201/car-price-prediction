@@ -1,136 +1,133 @@
 {% extends 'layouts/base.html' %}
 {% block content %}
-<section class="hero-section">
-    <div class="container py-5">
-        <div class="row g-4 align-items-center">
-            <div class="col-xl-7" data-aos="fade-up">
-                <div class="hero-card glass-panel p-4 p-lg-5">
-                    <span class="badge-soft"><i class="fa-solid fa-brain me-2"></i>AI Powered Used Car Valuation Platform</span>
-                    <h1 class="display-4 fw-bold mt-4">Deliver premium resale pricing with intelligent valuation insights.</h1>
-                    <p class="lead text-muted mt-3">AutoValue AI estimates used-car asking prices from historical Indian vehicle listings. Estimates include validation-error context and are not live market quotes.</p>
-                    <div class="hero-actions mt-4">
-                        <a href="#predict" class="btn btn-primary btn-lg me-3">Start Prediction</a>
-                        <a href="#features" class="btn btn-outline-light btn-lg">Explore Features</a>
-                    </div>
-                    <div class="hero-badges mt-4 d-flex flex-wrap gap-3">
-                        <span><i class="fa-solid fa-circle-check me-2 text-success"></i>Grouped holdout MAE ₹{{ '{:,.0f}'.format(validation_mae|default(0)) }}</span>
-                        <span><i class="fa-solid fa-circle-check me-2 text-success"></i>{{ training_rows|default(0) }} cleaned training listings</span>
-                        <span><i class="fa-solid fa-circle-check me-2 text-success"></i>Supported model years through {{ training_year_max|default(2020) }}</span>
-                    </div>
+<section class="av-hero">
+    <div class="av-hero-glow av-hero-glow-one"></div>
+    <div class="av-hero-glow av-hero-glow-two"></div>
+    <div class="container">
+        <div class="av-hero-grid">
+            <div class="av-hero-copy" data-aos="fade-up">
+                <div class="av-eyebrow"><span></span> AI-powered vehicle intelligence</div>
+                <h1>Know Your Car's <em>True Market Value.</em></h1>
+                <p>Smart AI-powered vehicle valuation that helps you make confident buying and selling decisions.</p>
+                <div class="av-hero-actions">
+                    <a href="#predict" class="av-btn av-btn-primary">Estimate My Car <i class="fa-solid fa-arrow-right"></i></a>
+                    <a href="#features" class="av-btn av-btn-secondary">Explore Platform</a>
+                </div>
+                <div class="av-trust-row">
+                    <span><i class="fa-solid fa-circle-check"></i> {{ training_rows|default(0) }} training listings</span>
+                    <span><i class="fa-solid fa-circle-check"></i> ₹{{ '{:,.0f}'.format(validation_mae|default(0)) }} test MAE</span>
                 </div>
             </div>
-            <div class="col-xl-5" data-aos="fade-left">
-                <div class="hero-visual glass-panel p-4">
-                    <div class="hero-visual-grid">
-                        <div class="floating-card">
-                            <i class="fa-solid fa-chart-line"></i>
-                            <div>
-                                <strong>Historical listing estimate</strong>
-                                <p>Not a live market quote</p>
-                            </div>
-                        </div>
-                        <div class="floating-card">
-                            <i class="fa-solid fa-shield-halved"></i>
-                            <div>
-                                <strong>Holdout validation</strong>
-                                <p>Error measured on unseen vehicle names</p>
-                            </div>
-                        </div>
-                        <div class="floating-card">
-                            <i class="fa-solid fa-file-pdf"></i>
-                            <div>
-                                <strong>Professional PDF</strong>
-                                <p>Instant downloadable reports</p>
-                            </div>
-                        </div>
-                        <div class="metrics-grid">
-                            <div class="metric-pill"><strong>₹{{ '{:,.0f}'.format(validation_mae|default(0)) }}</strong><span>Holdout MAE</span></div>
-                            <div class="metric-pill"><strong>₹{{ '{:,.0f}'.format(validation_error_p90|default(0)) }}</strong><span>90th-percentile error</span></div>
-                            <div class="metric-pill"><strong>{{ training_rows|default(0) }}</strong><span>Training listings</span></div>
-                            <div class="metric-pill"><strong>{{ training_year_min|default(1983) }}-{{ training_year_max|default(2020) }}</strong><span>Model years</span></div>
-                        </div>
-                    </div>
+            <div class="av-hero-visual" data-aos="fade-left">
+                <div class="av-orbit av-orbit-one"></div>
+                <div class="av-orbit av-orbit-two"></div>
+                <div class="av-car-frame">
+                    <div class="av-car-shine"></div>
+                    <img src="/static/images/i20.jpg" alt="Modern used car for valuation">
+                </div>
+                <div class="av-float-card av-float-top">
+                    <div class="av-float-icon"><i class="fa-solid fa-bolt"></i></div>
+                    <div><span>Valuation engine</span><strong>AI analysis ready</strong></div>
+                </div>
+                <div class="av-float-card av-float-bottom">
+                    <div class="av-float-icon av-float-icon-green"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div><span>Holdout validation</span><strong>₹{{ '{:,.0f}'.format(validation_error_p90|default(0)) }} p90 error</strong></div>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<section class="stats-section py-5">
+<section class="av-section av-stats" aria-label="Platform statistics">
     <div class="container">
-        <div class="stats-grid">
-            {% set stats = [('Grouped holdout MAE','₹' ~ ('{:,.0f}'.format(validation_mae|default(0)))),('90th-percentile test error','₹' ~ ('{:,.0f}'.format(validation_error_p90|default(0)))),('Training listings',training_rows|default(0)),('Supported manufacture years',(training_year_min|default(1983)) ~ '-' ~ (training_year_max|default(2020)))] %}
-            {% for title, value in stats %}
-            <div class="stat-card glass-panel text-center p-4" data-aos="zoom-in">
-                <h3 class="fw-bold">{{ value }}</h3>
-                <p class="mb-0 text-muted">{{ title }}</p>
-            </div>
-            {% endfor %}
+        <div class="av-stat-grid">
+            <article class="av-stat-card" data-aos="fade-up">
+                <div class="av-stat-icon"><i class="fa-solid fa-database"></i></div>
+                <div><strong class="av-counter" data-count="{{ training_rows|default(0) }}">{{ '{:,}'.format(training_rows|default(0)) }}</strong><span>Training listings</span></div>
+            </article>
+            <article class="av-stat-card" data-aos="fade-up" data-aos-delay="80">
+                <div class="av-stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <div><strong class="av-currency" data-count="{{ validation_mae|default(0)|round|int }}">₹{{ '{:,.0f}'.format(validation_mae|default(0)) }}</strong><span>Model evaluation MAE</span></div>
+            </article>
+            <article class="av-stat-card" data-aos="fade-up" data-aos-delay="160">
+                <div class="av-stat-icon"><i class="fa-solid fa-car"></i></div>
+                <div><strong class="av-counter" data-count="{{ supported_brands|default(0) }}">{{ supported_brands|default(0) }}</strong><span>Supported brands</span></div>
+            </article>
+            <article class="av-stat-card" data-aos="fade-up" data-aos-delay="240">
+                <div class="av-stat-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                <div><strong>{{ training_year_min|default(1983) }}–{{ training_year_max|default(2020) }}</strong><span>Supported model years</span></div>
+            </article>
         </div>
     </div>
 </section>
 
-<section id="features" class="py-5">
+<section id="features" class="av-section av-platform">
     <div class="container">
-        <div class="section-header text-center mb-5" data-aos="fade-up">
-            <span class="section-subtitle">Premium product suite</span>
-            <h2>Everything needed for a modern used car valuation experience</h2>
+        <div class="av-section-heading" data-aos="fade-up">
+            <div>
+                <span class="av-kicker">The valuation platform</span>
+                <h2>Every signal you need to price with confidence.</h2>
+            </div>
+            <p>Purpose-built tools turn historical vehicle data into clear, decision-ready pricing intelligence.</p>
         </div>
-        <div class="row g-4">
+        <div class="av-feature-grid">
             {% set features = [
-                ('Instant Price Prediction','fa-bolt','Predict resale price with one-click ML analysis.'),
-                ('AI Insights','fa-brain','Explain the model reasoning in simple business language.'),
-                ('Model Validation','fa-chart-line','Review grouped holdout error instead of unsupported accuracy claims.'),
-                ('Indicative Price Range','fa-chart-area',"See a range based on the model's held-out prediction errors."),
-                ('Illustrative EMI','fa-calculator','Explore hypothetical financing estimates.'),
-                ('Illustrative Maintenance','fa-screwdriver-wrench','View sample upkeep estimates, not vehicle-specific quotes.'),
-                ('Prediction History','fa-clock-rotate-left','Review past valuations in a clean audit trail.'),
-                ('PDF Reports','fa-file-pdf','Download polished valuation reports instantly.'),
-                ('User Dashboard','fa-user-shield','Track personal predictions and saved reports.'),
-                ('Admin Dashboard','fa-sliders','Monitor analytics, usage, and business trends.')
+                ('01','fa-bolt','Instant valuation','Historical listing patterns are processed in seconds for a fast, consistent estimate.'),
+                ('02','fa-brain','Transparent AI signals','Understand the vehicle, mileage, year, fuel and ownership factors behind every estimate.'),
+                ('03','fa-chart-area','Indicative price range','Review a range grounded in the model’s held-out 90th-percentile absolute error.'),
+                ('04','fa-file-pdf','Professional reports','Download a polished PDF record for buyers, sellers and dealership conversations.')
             ] %}
-            {% for title, icon, text in features %}
-            <div class="col-md-6 col-lg-4" data-aos="fade-up">
-                <div class="feature-card glass-panel p-4 h-100">
-                    <div class="feature-icon"><i class="fa-solid {{ icon }}"></i></div>
-                    <h5 class="mt-3">{{ title }}</h5>
-                    <p class="text-muted mb-0">{{ text }}</p>
+            {% for number, icon, title, text in features %}
+            <article class="av-feature-card" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 70 }}">
+                <div class="av-feature-top">
+                    <div class="av-feature-icon"><i class="fa-solid {{ icon }}"></i></div>
+                    <span>{{ number }}</span>
                 </div>
-            </div>
+                <h3>{{ title }}</h3>
+                <p>{{ text }}</p>
+                <a href="#predict" aria-label="Explore {{ title }}">Explore <i class="fa-solid fa-arrow-right"></i></a>
+            </article>
             {% endfor %}
         </div>
     </div>
 </section>
 
-<section class="py-5">
+<section class="av-section av-how">
     <div class="container">
-        <div class="section-header text-center mb-5" data-aos="fade-up">
-            <span class="section-subtitle">How it works</span>
-            <h2>From details to premium valuation in four steps</h2>
+        <div class="av-section-heading av-heading-centered" data-aos="fade-up">
+            <span class="av-kicker">How it works</span>
+            <h2>From vehicle details to a clear valuation.</h2>
+            <p>Complete the guided assessment in four simple stages.</p>
         </div>
-        <div class="row g-4">
-            {% set steps = [('Enter Car Details','fa-keyboard'),('AI Analysis','fa-robot'),('Prediction','fa-microchip'),('Download Report','fa-file-export')] %}
-            {% for title, icon in steps %}
-            <div class="col-md-6 col-lg-3" data-aos="fade-up">
-                <div class="step-card glass-panel p-4 text-center h-100">
-                    <div class="step-icon"><i class="fa-solid {{ icon }}"></i></div>
-                    <h5 class="mt-3">{{ title }}</h5>
-                    <p class="text-muted mb-0">A simple guided flow that turns raw vehicle details into a high-quality valuation.</p>
-                </div>
-            </div>
+        <div class="av-timeline" data-aos="fade-up">
+            {% set steps = [
+                ('01','fa-keyboard','Select your vehicle','Choose the make, model and variant.'),
+                ('02','fa-sliders','Add key details','Enter year, mileage, fuel and ownership.'),
+                ('03','fa-microchip','Run AI valuation','The model analyzes the supplied specifications.'),
+                ('04','fa-file-export','Download the report','Save the estimate and PDF valuation summary.')
+            ] %}
+            {% for number, icon, title, text in steps %}
+            <article class="av-step">
+                <div class="av-step-marker"><span>{{ number }}</span><i class="fa-solid {{ icon }}"></i></div>
+                {% if not loop.last %}<div class="av-step-line"></div>{% endif %}
+                <h3>{{ title }}</h3>
+                <p>{{ text }}</p>
+            </article>
             {% endfor %}
         </div>
     </div>
 </section>
 
-<section id="predict" class="py-5">
+<section id="predict" class="av-section av-predict">
     <div class="container">
-        <div class="section-header text-center mb-5" data-aos="fade-up">
-            <span class="section-subtitle">AI valuation wizard</span>
-            <h2>Complete the guided car assessment</h2>
-            <p class="text-muted">The estimate uses historical India car listings and supports manufacture years through {{ training_year_max|default(2020) }}. Make/model, year, kilometres driven, fuel, transmission, engine size, owner count, and seller type inform the model. City, condition, and feature selections are not present in the training data and do not change the predicted price.</p>
-        </div>
-        <div class="glass-panel p-4 p-lg-5">
+        <div class="av-predict-shell" data-aos="fade-up">
+            <div class="av-predict-heading">
+                <div>
+                    <span class="av-kicker">AI valuation studio</span>
+                    <h2>Complete your car assessment</h2>
+                </div>
+                <p>Supported years: {{ training_year_min|default(1983) }}–{{ training_year_max|default(2020) }}</p>
+            </div>
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     {% for category, message in messages %}
@@ -140,9 +137,7 @@
             {% endwith %}
             <div class="wizard-progress mb-4">
                 <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-                <div class="d-flex justify-content-between mt-2 text-muted small">
-                    <span>Basic Info</span><span>Vehicle</span><span>Condition</span><span>Features</span>
-                </div>
+                <div class="av-wizard-labels"><span>Vehicle</span><span>Specifications</span><span>Condition</span><span>Features</span></div>
             </div>
             <form action="/predict" method="post" id="predictionForm">
                 <input type="hidden" name="brand" id="brandInput" value="{{ form_data.brand if form_data else '' }}">
@@ -150,10 +145,18 @@
                     <div class="row g-3">
                         <div class="col-md-6"><label class="form-label">Your Name</label><input name="name" class="form-control" value="{{ form_data.name if form_data else '' }}" placeholder="Optional"></div>
                         <div class="col-md-6"><label class="form-label">Email Address</label><input name="email" type="email" class="form-control" value="{{ form_data.email if form_data else '' }}" placeholder="Optional"></div>
-                        <div class="col-12"><label class="form-label">Select Brand</label><div class="brand-grid" id="brandGrid">{% set brands = [('Hyundai','fa-car-side'),('Honda','fa-car'),('Maruti','fa-car-side'),('Toyota','fa-car'),('BMW','fa-car'),('Audi','fa-car'),('Mahindra','fa-car-side'),('Kia','fa-car'),('Tata','fa-car-side'),('MG','fa-car'),('Skoda','fa-car-side'),('Volkswagen','fa-car')] %}{% for brand, icon in brands %}<button type="button" class="brand-card" data-brand="{{ brand }}"><i class="fa-solid {{ icon }}"></i><span>{{ brand }}</span></button>{% endfor %}</div></div>
+                        <div class="col-12">
+                            <label class="form-label">Select Brand</label>
+                            <div class="brand-grid" id="brandGrid">
+                                {% set brands = [('Hyundai','fa-car-side'),('Honda','fa-car'),('Maruti','fa-car-side'),('Toyota','fa-car'),('BMW','fa-car'),('Audi','fa-car'),('Mahindra','fa-car-side'),('Kia','fa-car'),('Tata','fa-car-side'),('MG','fa-car'),('Skoda','fa-car-side'),('Volkswagen','fa-car')] %}
+                                {% for brand, icon in brands %}
+                                <button type="button" class="brand-card" data-brand="{{ brand }}"><i class="fa-solid {{ icon }}"></i><span>{{ brand }}</span></button>
+                                {% endfor %}
+                            </div>
+                        </div>
                         <div class="col-md-6"><label class="form-label">Model</label><select name="model" id="modelSelect" class="form-select"><option value="">Select model</option></select></div>
                         <div class="col-md-6"><label class="form-label">Variant</label><select name="variant" id="variantSelect" class="form-select"><option value="">Select variant</option></select></div>
-                        <div class="col-md-6"><label class="form-label">Manufacturing Year (supported {{ training_year_min|default(1983) }}-{{ training_year_max|default(2020) }})</label><input name="year" type="number" min="{{ training_year_min|default(1983) }}" max="{{ training_year_max|default(2020) }}" class="form-control" value="{{ form_data.year if form_data else '2018' }}" required></div>
+                        <div class="col-md-6"><label class="form-label">Manufacturing Year</label><input name="year" type="number" min="{{ training_year_min|default(1983) }}" max="{{ training_year_max|default(2020) }}" class="form-control" value="{{ form_data.year if form_data else '2018' }}" required></div>
                         <div class="col-md-6"><label class="form-label">Registration Year</label><input name="registration_year" type="number" min="1990" max="2025" class="form-control" value="{{ form_data.registration_year if form_data else '2018' }}" required></div>
                     </div>
                 </div>
@@ -184,87 +187,69 @@
                     <div class="row g-3">
                         <div class="col-md-4"><label class="form-label">Airbags</label><input name="airbags" type="number" min="0" class="form-control" value="{{ form_data.airbags if form_data else '2' }}"></div>
                         <div class="col-md-8">
-                            <label class="form-label">Select Premium Features</label>
+                            <label class="form-label">Premium Features</label>
                             <div class="row g-2">
-                                <div class="col-6 col-md-4"><label class="form-check"><input type="checkbox" name="abs_availability" class="form-check-input" value="Yes"> ABS</label></div>
-                                <div class="col-6 col-md-4"><label class="form-check"><input type="checkbox" name="sunroof" class="form-check-input" value="Yes"> Sunroof</label></div>
-                                <div class="col-6 col-md-4"><label class="form-check"><input type="checkbox" name="alloy_wheels" class="form-check-input" value="Yes"> Alloy Wheels</label></div>
-                                <div class="col-6 col-md-4"><label class="form-check"><input type="checkbox" name="navigation_system" class="form-check-input" value="Yes"> Navigation</label></div>
-                                <div class="col-6 col-md-4"><label class="form-check"><input type="checkbox" name="reverse_camera" class="form-check-input" value="Yes"> Reverse Camera</label></div>
-                                <div class="col-6 col-md-4"><label class="form-check"><input type="checkbox" name="parking_sensors" class="form-check-input" value="Yes"> Parking Sensors</label></div>
-                                <div class="col-6 col-md-4"><label class="form-check"><input type="checkbox" name="bluetooth" class="form-check-input" value="Yes"> Bluetooth</label></div>
-                                <div class="col-6 col-md-4"><label class="form-check"><input type="checkbox" name="climate_control" class="form-check-input" value="Yes"> Climate Control</label></div>
-                                <div class="col-6 col-md-4"><label class="form-check"><input type="checkbox" name="cruise_control" class="form-check-input" value="Yes"> Cruise Control</label></div>
+                                {% set feature_names = [('abs_availability','ABS'),('sunroof','Sunroof'),('alloy_wheels','Alloy wheels'),('navigation_system','Navigation'),('reverse_camera','Reverse camera'),('parking_sensors','Parking sensors'),('bluetooth','Bluetooth'),('climate_control','Climate control'),('cruise_control','Cruise control')] %}
+                                {% for field, label in feature_names %}
+                                <div class="col-6 col-md-4"><label class="form-check"><input type="checkbox" name="{{ field }}" class="form-check-input" value="Yes"> {{ label }}</label></div>
+                                {% endfor %}
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="wizard-actions mt-4 d-flex justify-content-between">
-                    <button type="button" class="btn btn-outline-light" id="prevBtn">Back</button>
-                    <button type="button" class="btn btn-primary" id="nextBtn">Next Step</button>
-                    <button type="submit" class="btn btn-primary d-none" id="submitBtn"><span id="buttonText">Predict Value</span><span class="spinner-border spinner-border-sm d-none" id="buttonLoader" role="status" aria-hidden="true"></span></button>
+                    <button type="button" class="av-btn av-btn-secondary" id="prevBtn">Back</button>
+                    <button type="button" class="av-btn av-btn-primary" id="nextBtn">Next Step</button>
+                    <button type="submit" class="av-btn av-btn-primary d-none" id="submitBtn"><span id="buttonText">Predict Value</span><span class="spinner-border spinner-border-sm d-none" id="buttonLoader" role="status"></span></button>
                 </div>
             </form>
         </div>
     </div>
 </section>
 
-<section class="py-5">
-    <div class="container">
-        <div class="section-header text-center mb-5" data-aos="fade-up">
-            <span class="section-subtitle">Trusted by modern buyers</span>
-            <h2>Customer stories that feel premium</h2>
+<section class="av-section av-faq">
+    <div class="container av-faq-grid">
+        <div class="av-section-heading" data-aos="fade-up">
+            <span class="av-kicker">Questions, answered</span>
+            <h2>Know exactly what to expect.</h2>
         </div>
-        <div class="row g-4">
-            {% set testimonials = [('Asha Roy','Dealer','“The platform feels like a real SaaS product and the report quality is excellent.”'),('Rohit Sharma','Private Seller','“I received a confident price estimate and an actionable depreciation summary.”'),('Priya Menon','Buyer','“The form is elegant and the insights made the buying process effortless.”')] %}
-            {% for name, role, quote in testimonials %}
-            <div class="col-md-4" data-aos="fade-up">
-                <div class="testimonial-card glass-panel p-4 h-100">
-                    <div class="d-flex align-items-center mb-3"><div class="avatar me-3"><i class="fa-solid fa-user"></i></div><div><strong>{{ name }}</strong><p class="mb-0 text-muted">{{ role }}</p></div></div>
-                    <p class="mb-0">{{ quote }}</p>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-<section class="py-5">
-    <div class="container">
-        <div class="section-header text-center mb-5" data-aos="fade-up">
-            <span class="section-subtitle">Knowledge base</span>
-            <h2>Frequently asked questions</h2>
-        </div>
-        <div class="accordion glass-panel p-3" id="faqAccordion">
+        <div class="accordion av-accordion" id="faqAccordion" data-aos="fade-up">
             <div class="accordion-item">
-                <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOne">How accurate is the prediction?</button></h2>
-                <div id="faqOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion"><div class="accordion-body">The estimate is trained on historical Indian car listings. The result shows held-out test errors; it is not a live quote, and the included data covers manufacture years only through 2020.</div></div>
+                <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOne">How is the estimate calculated?</button></h2>
+                <div id="faqOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion"><div class="accordion-body">The model uses vehicle identity, manufacture year, kilometres, engine size, fuel, transmission, ownership count and seller type from historical Indian listings.</div></div>
             </div>
             <div class="accordion-item">
-                <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwo">Can I download a report?</button></h2>
-                <div id="faqTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Yes, every result page allows instant PDF report downloads for sharing and record keeping.</div></div>
+                <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwo">Is this a live market quote?</button></h2>
+                <div id="faqTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">No. It is a historical-model estimate with validation error context, not a verified sale price or live dealer quote.</div></div>
             </div>
             <div class="accordion-item">
-                <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThree">Does the platform support dark mode?</button></h2>
-                <div id="faqThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Yes, the experience ships with an animated dark mode that remembers your preference across visits.</div></div>
+                <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThree">Can I download a report?</button></h2>
+                <div id="faqThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Yes. After a valuation, you can download a PDF report containing the prediction record and assessment details.</div></div>
             </div>
         </div>
     </div>
 </section>
 
-<footer class="footer py-5 mt-5">
+<section class="av-section av-cta">
     <div class="container">
-        <div class="row g-4 align-items-center">
-            <div class="col-lg-6">
-                <h4 class="fw-bold mb-2">AutoValue AI</h4>
-                <p class="text-muted mb-0">Professional AI valuation engineered for modern automotive commerce.</p>
+        <div class="av-cta-panel" data-aos="zoom-in">
+            <div>
+                <span>Ready to find the number?</span>
+                <h2>Make every vehicle decision with better information.</h2>
             </div>
-            <div class="col-lg-6 text-lg-end">
-                <a href="#" class="footer-link me-3"><i class="fa-brands fa-github me-2"></i>GitHub</a>
-                <a href="#" class="footer-link me-3"><i class="fa-brands fa-linkedin me-2"></i>LinkedIn</a>
-                <a href="#" class="footer-link"><i class="fa-solid fa-shield-halved me-2"></i>Privacy</a>
-            </div>
+            <a href="#predict" class="av-btn av-btn-primary">Start a valuation <i class="fa-solid fa-arrow-right"></i></a>
         </div>
+    </div>
+</section>
+
+<footer class="av-footer">
+    <div class="container">
+        <div class="av-footer-grid">
+            <div><a class="av-footer-brand" href="/">AutoValue <strong>AI</strong></a><p>AI-powered used car valuation for clearer buying and selling decisions.</p></div>
+            <div><h3>Platform</h3><a href="#features">Features</a><a href="#predict">Valuation</a><a href="/history">History</a></div>
+            <div><h3>Account</h3>{% if session.get('user_id') %}<a href="/profile">Profile</a><a href="/logout">Logout</a>{% else %}<a href="/login">Login</a><a href="/register">Register</a>{% endif %}</div>
+        </div>
+        <div class="av-footer-bottom"><span>© 2026 AutoValue AI</span><span>Historical estimates · Not live market quotes</span></div>
     </div>
 </footer>
 {% endblock %}

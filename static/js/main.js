@@ -1,6 +1,38 @@
 document.addEventListener('DOMContentLoaded', function () {
     if (window.AOS) {
-        AOS.init({ duration: 800, once: true, easing: 'ease-out-cubic' });
+        AOS.init({
+            duration: 700,
+            once: true,
+            easing: 'ease-out-cubic',
+            disable: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        });
+    }
+
+    const counters = document.querySelectorAll('.av-counter, .av-currency');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reducedMotion && 'IntersectionObserver' in window) {
+        const counterObserver = new IntersectionObserver(function (entries, observer) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                const element = entry.target;
+                const target = Number(element.dataset.count || 0);
+                const isCurrency = element.classList.contains('av-currency');
+                const start = performance.now();
+
+                function update(now) {
+                    const progress = Math.min((now - start) / 1100, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const value = Math.round(target * eased);
+                    element.textContent = isCurrency
+                        ? '₹' + value.toLocaleString('en-IN')
+                        : value.toLocaleString('en-IN');
+                    if (progress < 1) requestAnimationFrame(update);
+                }
+                requestAnimationFrame(update);
+                observer.unobserve(element);
+            });
+        }, { threshold: 0.45 });
+        counters.forEach(function (counter) { counterObserver.observe(counter); });
     }
 
     const body = document.body;
@@ -8,18 +40,34 @@ document.addEventListener('DOMContentLoaded', function () {
     const savedTheme = localStorage.getItem('autovalue-theme');
     if (savedTheme === 'light') {
         body.classList.add('theme-light');
-        if (themeToggle) {
-            themeToggle.innerHTML = '<i class="fa-regular fa-sun"></i>';
-        }
     }
 
+    function updateThemeToggle() {
+        if (!themeToggle) return;
+        const isLight = body.classList.contains('theme-light');
+        const nextTheme = isLight ? 'dark' : 'light';
+        const icon = isLight ? 'moon' : 'sun';
+        const label = 'Switch to ' + nextTheme + ' theme';
+        themeToggle.innerHTML = '<i class="fa-regular fa-' + icon + '" aria-hidden="true"></i>';
+        themeToggle.setAttribute('aria-label', label);
+        themeToggle.setAttribute('title', label);
+    }
+
+    updateThemeToggle();
     themeToggle?.addEventListener('click', function () {
         body.classList.toggle('theme-light');
         const isLight = body.classList.contains('theme-light');
         localStorage.setItem('autovalue-theme', isLight ? 'light' : 'dark');
-        themeToggle.innerHTML = isLight ? '<i class="fa-regular fa-sun"></i>' : '<i class="fa-regular fa-moon"></i>';
+        updateThemeToggle();
         showToast(isLight ? 'Light mode enabled' : 'Dark mode enabled', 'success');
     });
+
+    const navbar = document.querySelector('.navbar');
+    function updateNavbarElevation() {
+        if (navbar) navbar.classList.toggle('is-scrolled', window.scrollY > 8);
+    }
+    updateNavbarElevation();
+    window.addEventListener('scroll', updateNavbarElevation, { passive: true });
 
     const form = document.getElementById('predictionForm');
     const buttonLoader = document.getElementById('buttonLoader');

@@ -71,11 +71,11 @@ def setup_database(app):
 def _model_template_context():
     return {
         'training_year_min': model.year_min,
-        'training_year_min': model.year_min,
         'training_year_max': model.year_max,
         'training_rows': model.training_rows,
         'validation_mae': model.validation_mae,
         'validation_error_p90': model.validation_error_p90,
+        'supported_brands': len(model.engine_lookup.get('brand', {})),
     }
 
 
