@@ -13,13 +13,11 @@ class ValuationHelperTests(unittest.TestCase):
             'accident_history': 'No',
         }
 
-        context = build_prediction_context(form_data, 55000.0)
+        context = build_prediction_context(form_data, 55000.0, 25000.0)
 
-        self.assertEqual(context['min_price'], 49500.0)
-        self.assertEqual(context['max_price'], 60500.0)
-        self.assertEqual(context['car_rating'], 4.2)
+        self.assertEqual(context['min_price'], 30000.0)
+        self.assertEqual(context['max_price'], 80000.0)
         self.assertIn('Single owner', context['explain_factors'])
-        self.assertEqual(context['market_analysis']['demand'], 'High')
         self.assertEqual(context['maintenance']['total'], 45000)
 
 

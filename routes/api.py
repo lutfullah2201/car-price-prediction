@@ -19,13 +19,18 @@ def api_predict():
             fuel_type=data.get('fuel_type', 'Petrol'),
             transmission=data.get('transmission', 'Manual'),
             engine_cc=float(data.get('engine_cc', 1500)),
-            owners=int(data.get('owners', 1))
+            owners=int(data.get('owners', 1)),
+            model_name=data.get('model_name', data.get('model', '')),
+            variant=data.get('variant', ''),
+            seller_type=data.get('seller_type', 'Individual'),
         )
+        error_margin = model.validation_error_p90
         return jsonify({
             'predicted_price': round(float(predicted_price), 2),
-            'confidence': 0.85,
-            'min_price': round(float(predicted_price) * 0.9, 2),
-            'max_price': round(float(predicted_price) * 1.1, 2)
+            'min_price': round(max(0, predicted_price - error_margin), 2),
+            'max_price': round(predicted_price + error_margin, 2),
+            'validation_mae': round(model.validation_mae, 2),
+            'validation_error_p90': round(error_margin, 2),
         })
     except Exception as error:
         return jsonify({'error': str(error)}), 400

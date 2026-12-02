@@ -7,15 +7,15 @@
                 <div class="hero-card glass-panel p-4 p-lg-5">
                     <span class="badge-soft"><i class="fa-solid fa-brain me-2"></i>AI Powered Used Car Valuation Platform</span>
                     <h1 class="display-4 fw-bold mt-4">Deliver premium resale pricing with intelligent valuation insights.</h1>
-                    <p class="lead text-muted mt-3">AutoValue AI helps dealers, buyers, and sellers estimate used car value with live market intelligence, depreciation reports, EMI planning, maintenance forecasts, and professional PDF reports.</p>
+                    <p class="lead text-muted mt-3">AutoValue AI estimates used-car asking prices from historical Indian vehicle listings. Estimates include validation-error context and are not live market quotes.</p>
                     <div class="hero-actions mt-4">
                         <a href="#predict" class="btn btn-primary btn-lg me-3">Start Prediction</a>
                         <a href="#features" class="btn btn-outline-light btn-lg">Explore Features</a>
                     </div>
                     <div class="hero-badges mt-4 d-flex flex-wrap gap-3">
-                        <span><i class="fa-solid fa-circle-check me-2 text-success"></i>97.8% accuracy</span>
-                        <span><i class="fa-solid fa-circle-check me-2 text-success"></i>Instant report generation</span>
-                        <span><i class="fa-solid fa-circle-check me-2 text-success"></i>Modern analytics dashboard</span>
+                        <span><i class="fa-solid fa-circle-check me-2 text-success"></i>Grouped holdout MAE ₹{{ '{:,.0f}'.format(validation_mae|default(0)) }}</span>
+                        <span><i class="fa-solid fa-circle-check me-2 text-success"></i>{{ training_rows|default(0) }} cleaned training listings</span>
+                        <span><i class="fa-solid fa-circle-check me-2 text-success"></i>Supported model years through {{ training_year_max|default(2020) }}</span>
                     </div>
                 </div>
             </div>
@@ -25,15 +25,15 @@
                         <div class="floating-card">
                             <i class="fa-solid fa-chart-line"></i>
                             <div>
-                                <strong>Real-time market pulse</strong>
-                                <p>Live demand trend tracking</p>
+                                <strong>Historical listing estimate</strong>
+                                <p>Not a live market quote</p>
                             </div>
                         </div>
                         <div class="floating-card">
                             <i class="fa-solid fa-shield-halved"></i>
                             <div>
-                                <strong>Confidence scoring</strong>
-                                <p>Trusted valuation engine</p>
+                                <strong>Holdout validation</strong>
+                                <p>Error measured on unseen vehicle names</p>
                             </div>
                         </div>
                         <div class="floating-card">
@@ -44,10 +44,10 @@
                             </div>
                         </div>
                         <div class="metrics-grid">
-                            <div class="metric-pill"><strong>97.8%</strong><span>Accuracy</span></div>
-                            <div class="metric-pill"><strong>145k+</strong><span>Cars Analyzed</span></div>
-                            <div class="metric-pill"><strong>12.5k+</strong><span>Users</span></div>
-                            <div class="metric-pill"><strong>0.42s</strong><span>Avg Response</span></div>
+                            <div class="metric-pill"><strong>₹{{ '{:,.0f}'.format(validation_mae|default(0)) }}</strong><span>Holdout MAE</span></div>
+                            <div class="metric-pill"><strong>₹{{ '{:,.0f}'.format(validation_error_p90|default(0)) }}</strong><span>90th-percentile error</span></div>
+                            <div class="metric-pill"><strong>{{ training_rows|default(0) }}</strong><span>Training listings</span></div>
+                            <div class="metric-pill"><strong>{{ training_year_min|default(1983) }}-{{ training_year_max|default(2020) }}</strong><span>Model years</span></div>
                         </div>
                     </div>
                 </div>
@@ -59,7 +59,7 @@
 <section class="stats-section py-5">
     <div class="container">
         <div class="stats-grid">
-            {% set stats = [('Prediction Accuracy','97.8%'),('Cars Analysed','145,000+'),('Users','12,500+'),('Average Response Time','0.42 sec'),('Customer Satisfaction','98%')] %}
+            {% set stats = [('Grouped holdout MAE','₹' ~ ('{:,.0f}'.format(validation_mae|default(0)))),('90th-percentile test error','₹' ~ ('{:,.0f}'.format(validation_error_p90|default(0)))),('Training listings',training_rows|default(0)),('Supported manufacture years',(training_year_min|default(1983)) ~ '-' ~ (training_year_max|default(2020)))] %}
             {% for title, value in stats %}
             <div class="stat-card glass-panel text-center p-4" data-aos="zoom-in">
                 <h3 class="fw-bold">{{ value }}</h3>
@@ -80,10 +80,10 @@
             {% set features = [
                 ('Instant Price Prediction','fa-bolt','Predict resale price with one-click ML analysis.'),
                 ('AI Insights','fa-brain','Explain the model reasoning in simple business language.'),
-                ('Market Analysis','fa-chart-line','Review demand, supply, depreciation and timing.'),
-                ('Depreciation Report','fa-chart-area','Understand year-wise value erosion and resale outlook.'),
-                ('EMI Calculator','fa-calculator','Plan financing with monthly EMI and total payable estimates.'),
-                ('Maintenance Cost','fa-screwdriver-wrench','Estimate yearly ownership and service burden.'),
+                ('Model Validation','fa-chart-line','Review grouped holdout error instead of unsupported accuracy claims.'),
+                ('Indicative Price Range','fa-chart-area',"See a range based on the model's held-out prediction errors."),
+                ('Illustrative EMI','fa-calculator','Explore hypothetical financing estimates.'),
+                ('Illustrative Maintenance','fa-screwdriver-wrench','View sample upkeep estimates, not vehicle-specific quotes.'),
                 ('Prediction History','fa-clock-rotate-left','Review past valuations in a clean audit trail.'),
                 ('PDF Reports','fa-file-pdf','Download polished valuation reports instantly.'),
                 ('User Dashboard','fa-user-shield','Track personal predictions and saved reports.'),
@@ -128,7 +128,7 @@
         <div class="section-header text-center mb-5" data-aos="fade-up">
             <span class="section-subtitle">AI valuation wizard</span>
             <h2>Complete the guided car assessment</h2>
-            <p class="text-muted">The workflow stays fully compatible with the existing machine learning model while presenting a premium multi-step experience.</p>
+            <p class="text-muted">The estimate uses historical India car listings and supports manufacture years through {{ training_year_max|default(2020) }}. Make/model, year, kilometres driven, fuel, transmission, engine size, owner count, and seller type inform the model. City, condition, and feature selections are not present in the training data and do not change the predicted price.</p>
         </div>
         <div class="glass-panel p-4 p-lg-5">
             {% with messages = get_flashed_messages(with_categories=true) %}
@@ -141,10 +141,10 @@
             <div class="wizard-progress mb-4">
                 <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
                 <div class="d-flex justify-content-between mt-2 text-muted small">
-                    <span>Basic Info</span><span>Vehicle</span><span>Condition</span><span>Features</span><span>Images</span>
+                    <span>Basic Info</span><span>Vehicle</span><span>Condition</span><span>Features</span>
                 </div>
             </div>
-            <form action="/predict" method="post" enctype="multipart/form-data" id="predictionForm">
+            <form action="/predict" method="post" id="predictionForm">
                 <input type="hidden" name="brand" id="brandInput" value="{{ form_data.brand if form_data else '' }}">
                 <div class="wizard-step active" data-step="1">
                     <div class="row g-3">
@@ -153,18 +153,18 @@
                         <div class="col-12"><label class="form-label">Select Brand</label><div class="brand-grid" id="brandGrid">{% set brands = [('Hyundai','fa-car-side'),('Honda','fa-car'),('Maruti','fa-car-side'),('Toyota','fa-car'),('BMW','fa-car'),('Audi','fa-car'),('Mahindra','fa-car-side'),('Kia','fa-car'),('Tata','fa-car-side'),('MG','fa-car'),('Skoda','fa-car-side'),('Volkswagen','fa-car')] %}{% for brand, icon in brands %}<button type="button" class="brand-card" data-brand="{{ brand }}"><i class="fa-solid {{ icon }}"></i><span>{{ brand }}</span></button>{% endfor %}</div></div>
                         <div class="col-md-6"><label class="form-label">Model</label><select name="model" id="modelSelect" class="form-select"><option value="">Select model</option></select></div>
                         <div class="col-md-6"><label class="form-label">Variant</label><select name="variant" id="variantSelect" class="form-select"><option value="">Select variant</option></select></div>
-                        <div class="col-md-6"><label class="form-label">Manufacturing Year</label><input name="year" type="number" min="1990" max="2025" class="form-control" value="{{ form_data.year if form_data else '2018' }}" required></div>
+                        <div class="col-md-6"><label class="form-label">Manufacturing Year (supported {{ training_year_min|default(1983) }}-{{ training_year_max|default(2020) }})</label><input name="year" type="number" min="{{ training_year_min|default(1983) }}" max="{{ training_year_max|default(2020) }}" class="form-control" value="{{ form_data.year if form_data else '2018' }}" required></div>
                         <div class="col-md-6"><label class="form-label">Registration Year</label><input name="registration_year" type="number" min="1990" max="2025" class="form-control" value="{{ form_data.registration_year if form_data else '2018' }}" required></div>
                     </div>
                 </div>
                 <div class="wizard-step" data-step="2">
                     <div class="row g-3">
-                        <div class="col-md-4"><label class="form-label">Fuel Type</label><select name="fuel_type" class="form-select"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option></select></div>
+                        <div class="col-md-4"><label class="form-label">Fuel Type</label><select name="fuel_type" class="form-select"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>LPG</option></select></div>
                         <div class="col-md-4"><label class="form-label">Transmission</label><select name="transmission" class="form-select"><option>Manual</option><option>Automatic</option></select></div>
                         <div class="col-md-4"><label class="form-label">Engine Capacity (CC)</label><input name="engine_cc" type="number" class="form-control" value="{{ form_data.engine_cc if form_data else '1500' }}" required></div>
                         <div class="col-md-4"><label class="form-label">Mileage (KM Driven)</label><input name="mileage" type="number" class="form-control" value="{{ form_data.mileage if form_data else '50000' }}" required></div>
                         <div class="col-md-4"><label class="form-label">Number of Owners</label><input name="owners" type="number" min="0" class="form-control" value="{{ form_data.owners if form_data else '1' }}" required></div>
-                        <div class="col-md-4"><label class="form-label">Seller Type</label><select name="seller_type" class="form-select"><option>Individual</option><option>Dealer</option><option>Fleet</option></select></div>
+                        <div class="col-md-4"><label class="form-label">Seller Type</label><select name="seller_type" class="form-select"><option>Individual</option><option>Dealer</option><option>Trustmark Dealer</option></select></div>
                         <div class="col-md-6"><label class="form-label">Registration State</label><input name="registration_state" class="form-control" value="{{ form_data.registration_state if form_data else '' }}"></div>
                         <div class="col-md-6"><label class="form-label">City</label><input name="city" class="form-control" value="{{ form_data.city if form_data else '' }}"></div>
                     </div>
@@ -197,15 +197,6 @@
                                 <div class="col-6 col-md-4"><label class="form-check"><input type="checkbox" name="cruise_control" class="form-check-input" value="Yes"> Cruise Control</label></div>
                             </div>
                         </div>
-                    </div>
-                </div>
-                <div class="wizard-step" data-step="5">
-                    <div class="upload-box" id="dropZone">
-                        <i class="fa-solid fa-cloud-arrow-up"></i>
-                        <h5>Drag & drop car images</h5>
-                        <p>Upload vehicle photos to enrich the valuation profile.</p>
-                        <input name="car_images" type="file" class="form-control mt-3" accept="image/*" multiple id="imageInput">
-                        <div class="image-preview mt-3" id="imagePreview"></div>
                     </div>
                 </div>
                 <div class="wizard-actions mt-4 d-flex justify-content-between">
@@ -247,7 +238,7 @@
         <div class="accordion glass-panel p-3" id="faqAccordion">
             <div class="accordion-item">
                 <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOne">How accurate is the prediction?</button></h2>
-                <div id="faqOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion"><div class="accordion-body">The model uses historical valuation data and current vehicle attributes to deliver market-aware estimates with a confidence score.</div></div>
+                <div id="faqOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion"><div class="accordion-body">The estimate is trained on historical Indian car listings. The result shows held-out test errors; it is not a live quote, and the included data covers manufacture years only through 2020.</div></div>
             </div>
             <div class="accordion-item">
                 <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwo">Can I download a report?</button></h2>

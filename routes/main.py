@@ -2,19 +2,15 @@ import os
 import sqlite3
 from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, send_file
-from werkzeug.utils import secure_filename
 from models.predictor import CarPriceModel
-from utils.validators import validate_prediction_form, validate_image_files
+from utils.validators import validate_prediction_form
 from utils.pdf_report import generate_prediction_report
 from utils.valuation import build_prediction_context
 
 main_bp = Blueprint('main', __name__)
 
-UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), '..', 'uploads')
 DB_PATH = os.path.join(os.path.dirname(__file__), '..', 'database', 'app.db')
 model = CarPriceModel()
-
-ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp'}
 
 
 def init_db():
@@ -72,29 +68,40 @@ def setup_database(app):
     app.before_first_request(init_db)
 
 
+def _model_template_context():
+    return {
+        'training_year_min': model.year_min,
+        'training_year_min': model.year_min,
+        'training_year_max': model.year_max,
+        'training_rows': model.training_rows,
+        'validation_mae': model.validation_mae,
+        'validation_error_p90': model.validation_error_p90,
+    }
+
+
 @main_bp.route('/', methods=['GET'])
 def index():
-    return render_template('index.html')
+    return render_template('index.html', **_model_template_context())
 
 
 @main_bp.route('/predict', methods=['POST'])
 def predict():
     form_data = request.form.to_dict()
-    files = request.files.getlist('car_images')
-    errors = validate_prediction_form(form_data)
-    image_errors = validate_image_files(files)
-    if errors or image_errors:
+    errors = validate_prediction_form(
+        form_data,
+        min_year=model.year_min,
+        max_year=model.year_max,
+    )
+    if errors:
         flash('Please fix the highlighted fields and try again.', 'danger')
-        return render_template('index.html', errors=errors, image_errors=image_errors, form_data=form_data)
-
-    saved_images = []
-    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-    for file in files:
-        if file and file.filename:
-            filename = secure_filename(file.filename)
-            target_path = os.path.join(UPLOAD_FOLDER, filename)
-            file.save(target_path)
-            saved_images.append(filename)
+        template_context = _model_template_context()
+        template_context.update({
+            'errors': errors,
+            'form_data': form_data,
+        })
+        return render_template(
+            'index.html', **template_context
+        )
 
     try:
         predicted_price = model.predict(
@@ -104,10 +111,14 @@ def predict():
             fuel_type=form_data.get('fuel_type'),
             transmission=form_data.get('transmission'),
             engine_cc=float(form_data.get('engine_cc', 1500)),
-            owners=int(form_data.get('owners', 1))
+            owners=int(form_data.get('owners', 1)),
+            model_name=form_data.get('model', ''),
+            variant=form_data.get('variant', ''),
+            seller_type=form_data.get('seller_type', 'Individual'),
         )
-        derived_context = build_prediction_context(form_data, predicted_price)
-        confidence_score = derived_context['confidence_score']
+        derived_context = build_prediction_context(
+            form_data, predicted_price, model.validation_error_p90
+        )
         health_score = derived_context['health_score']
 
         prediction_record = {
@@ -144,15 +155,16 @@ def predict():
             'bluetooth': form_data.get('bluetooth'),
             'climate_control': form_data.get('climate_control'),
             'cruise_control': form_data.get('cruise_control'),
-            'image_files': ','.join(saved_images),
+            'image_files': '',
             'predicted_price': predicted_price,
-            'confidence_score': confidence_score,
+            'confidence_score': None,
             'health_score': health_score,
             'created_at': datetime.utcnow().isoformat()
         }
 
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
+        placeholders = ','.join('?' for _ in prediction_record)
         cursor.execute('''
             INSERT INTO predictions (
                 name, email, brand, model, variant, year, registration_year,
@@ -163,7 +175,7 @@ def predict():
                 navigation_system, reverse_camera, parking_sensors, bluetooth,
                 climate_control, cruise_control, image_files, predicted_price,
                 confidence_score, health_score, created_at
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            ) VALUES (''' + placeholders + ''')
         ''', tuple(prediction_record.values()))
         prediction_id = cursor.lastrowid
         conn.commit()
@@ -176,17 +188,20 @@ def predict():
             prediction_id=prediction_id,
             min_price=derived_context['min_price'],
             max_price=derived_context['max_price'],
-            car_rating=derived_context['car_rating'],
             explain_factors=derived_context['explain_factors'],
-            market_analysis=derived_context['market_analysis'],
             emi=derived_context['emi'],
             fuel_expense=derived_context['fuel_expense'],
             maintenance=derived_context['maintenance'],
-            saved_images=saved_images
+            validation_mae=model.validation_mae,
+            validation_error_p90=model.validation_error_p90,
+            training_rows=model.training_rows,
+            training_year_max=model.year_max,
         )
     except Exception as error:
         flash(f'Prediction failed: {error}', 'danger')
-        return render_template('index.html', form_data=form_data)
+        template_context = _model_template_context()
+        template_context['form_data'] = form_data
+        return render_template('index.html', **template_context)
 
 
 @main_bp.route('/history', methods=['GET'])

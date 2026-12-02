@@ -1,4 +1,4 @@
-def validate_prediction_form(data):
+def validate_prediction_form(data, min_year=1990, max_year=2025):
     errors = {}
     required = ['brand', 'model', 'variant', 'year', 'registration_year', 'fuel_type', 'transmission', 'engine_cc', 'mileage', 'owners']
     for field in required:
@@ -6,8 +6,14 @@ def validate_prediction_form(data):
             errors[field] = 'This field is required.'
 
     year = data.get('year')
-    if year and (not year.isdigit() or int(year) < 1990 or int(year) > 2025):
-        errors['year'] = 'Enter a valid year between 1990 and 2025.'
+    if year and (
+        not year.isdigit()
+        or int(year) < min_year
+        or int(year) > max_year
+    ):
+        errors['year'] = (
+            f'Enter a valid year between {min_year} and {max_year}.'
+        )
 
     mileage = data.get('mileage')
     if mileage:

@@ -163,21 +163,6 @@ document.addEventListener('DOMContentLoaded', function () {
         populateVariants(event.target.value);
     });
 
-    const imageInput = document.getElementById('imageInput');
-    const imagePreview = document.getElementById('imagePreview');
-    imageInput?.addEventListener('change', function (event) {
-        imagePreview.innerHTML = '';
-        Array.from(event.target.files).slice(0, 4).forEach(function (file) {
-            var reader = new FileReader();
-            reader.onload = function (e) {
-                var img = document.createElement('img');
-                img.src = e.target.result;
-                imagePreview.appendChild(img);
-            };
-            reader.readAsDataURL(file);
-        });
-    });
-
     updateWizard();
 });
 
